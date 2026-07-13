@@ -64,6 +64,7 @@ void registerConfig(HANDLE handle) {
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::VIBRANCY_DARKNESS, Config::FLOAT{SENTINEL_FLOAT});
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::ADAPTIVE_DIM, Config::FLOAT{SENTINEL_FLOAT});
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::ADAPTIVE_BOOST, Config::FLOAT{SENTINEL_FLOAT});
+    addConfigValue<Config::Values::Int>(handle, ConfigKeys::IGNORE_WINDOW_ALPHA, Config::INTEGER{0});
 
     // Dark theme overrides — all sentinel (inherit from global)
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_BLUR_STRENGTH, Config::FLOAT{SENTINEL_FLOAT});
@@ -83,6 +84,7 @@ void registerConfig(HANDLE handle) {
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_VIBRANCY_DARKNESS, Config::FLOAT{SENTINEL_FLOAT});
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_ADAPTIVE_DIM, Config::FLOAT{SENTINEL_FLOAT});
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_ADAPTIVE_BOOST, Config::FLOAT{SENTINEL_FLOAT});
+    addConfigValue<Config::Values::Int>(handle, ConfigKeys::DARK_IGNORE_WINDOW_ALPHA, Config::INTEGER{SENTINEL_INT});
 
     // Light theme overrides — all sentinel (inherit from global)
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_BLUR_STRENGTH, Config::FLOAT{SENTINEL_FLOAT});
@@ -102,6 +104,7 @@ void registerConfig(HANDLE handle) {
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_VIBRANCY_DARKNESS, Config::FLOAT{SENTINEL_FLOAT});
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_ADAPTIVE_DIM, Config::FLOAT{SENTINEL_FLOAT});
     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_ADAPTIVE_BOOST, Config::FLOAT{SENTINEL_FLOAT});
+    addConfigValue<Config::Values::Int>(handle, ConfigKeys::LIGHT_IGNORE_WINDOW_ALPHA, Config::INTEGER{SENTINEL_INT});
 
     // Legacy config keyword plus Lua-config callbacks for custom presets and layers.
     HyprlandAPI::addConfigKeyword(handle, ConfigKeys::PRESET_KEYWORD, handlePresetKeyword, Hyprlang::SHandlerOptions{});
@@ -131,7 +134,7 @@ static void initOverridablePointers(HANDLE handle, SOverridableConfig& layer,
                                     const char* brightness, const char* contrast,
                                     const char* saturation, const char* vibrancy,
                                     const char* vibrancyDarkness, const char* adaptiveDim,
-                                    const char* adaptiveBoost) {
+                                    const char* adaptiveBoost, const char* ignoreWindowAlpha) {
     layer.blurStrength        = getStaticPtr<Hyprlang::FLOAT>(handle, blurStrength);
     layer.blurIterations      = getStaticPtr<Hyprlang::INT>(handle, blurIterations);
     layer.refractionStrength  = getStaticPtr<Hyprlang::FLOAT>(handle, refractionStrength);
@@ -149,6 +152,7 @@ static void initOverridablePointers(HANDLE handle, SOverridableConfig& layer,
     layer.vibrancyDarkness    = getStaticPtr<Hyprlang::FLOAT>(handle, vibrancyDarkness);
     layer.adaptiveDim         = getStaticPtr<Hyprlang::FLOAT>(handle, adaptiveDim);
     layer.adaptiveBoost       = getStaticPtr<Hyprlang::FLOAT>(handle, adaptiveBoost);
+    layer.ignoreWindowAlpha   = getStaticPtr<Hyprlang::INT>(handle, ignoreWindowAlpha);
 }
 
 void initConfigPointers(HANDLE handle, SPluginConfig& config) {
@@ -172,7 +176,7 @@ void initConfigPointers(HANDLE handle, SPluginConfig& config) {
         ConfigKeys::BRIGHTNESS, ConfigKeys::CONTRAST,
         ConfigKeys::SATURATION, ConfigKeys::VIBRANCY,
         ConfigKeys::VIBRANCY_DARKNESS, ConfigKeys::ADAPTIVE_DIM,
-        ConfigKeys::ADAPTIVE_BOOST);
+        ConfigKeys::ADAPTIVE_BOOST, ConfigKeys::IGNORE_WINDOW_ALPHA);
 
     initOverridablePointers(handle, config.dark,
         ConfigKeys::DARK_BLUR_STRENGTH, ConfigKeys::DARK_BLUR_ITERATIONS,
@@ -183,7 +187,7 @@ void initConfigPointers(HANDLE handle, SPluginConfig& config) {
         ConfigKeys::DARK_BRIGHTNESS, ConfigKeys::DARK_CONTRAST,
         ConfigKeys::DARK_SATURATION, ConfigKeys::DARK_VIBRANCY,
         ConfigKeys::DARK_VIBRANCY_DARKNESS, ConfigKeys::DARK_ADAPTIVE_DIM,
-        ConfigKeys::DARK_ADAPTIVE_BOOST);
+        ConfigKeys::DARK_ADAPTIVE_BOOST, ConfigKeys::DARK_IGNORE_WINDOW_ALPHA);
 
     initOverridablePointers(handle, config.light,
         ConfigKeys::LIGHT_BLUR_STRENGTH, ConfigKeys::LIGHT_BLUR_ITERATIONS,
@@ -194,7 +198,7 @@ void initConfigPointers(HANDLE handle, SPluginConfig& config) {
         ConfigKeys::LIGHT_BRIGHTNESS, ConfigKeys::LIGHT_CONTRAST,
         ConfigKeys::LIGHT_SATURATION, ConfigKeys::LIGHT_VIBRANCY,
         ConfigKeys::LIGHT_VIBRANCY_DARKNESS, ConfigKeys::LIGHT_ADAPTIVE_DIM,
-        ConfigKeys::LIGHT_ADAPTIVE_BOOST);
+        ConfigKeys::LIGHT_ADAPTIVE_BOOST, ConfigKeys::LIGHT_IGNORE_WINDOW_ALPHA);
 }
 
 // ── Preset keyword parsing ───────────────────────────────────────────────────
@@ -247,6 +251,7 @@ static bool setPresetIntField(SPresetValues& values, std::string_view key, std::
 
     if (key == "blur_iterations") { values.blurIterations = parsed; return true; }
     if (key == "tint_color")      { values.tintColor = parsed; return true; }
+    if (key == "ignore_window_alpha") { values.ignoreWindowAlpha = parsed; return true; }
     return false;
 }
 
@@ -275,6 +280,7 @@ static void mergePresetValues(SPresetValues& target, const SPresetValues& overri
     mergeFloat(target.vibrancyDarkness, overrides.vibrancyDarkness);
     mergeFloat(target.adaptiveDim, overrides.adaptiveDim);
     mergeFloat(target.adaptiveBoost, overrides.adaptiveBoost);
+    mergeInt(target.ignoreWindowAlpha, overrides.ignoreWindowAlpha);
 }
 
 Hyprlang::CParseResult handlePresetKeyword(const char* /*command*/, const char* value) {

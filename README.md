@@ -72,6 +72,7 @@ if hl.plugin.hyprglass then
     hg.preset("clear", {
         glass_opacity = 0.8,
         blur_strength = 1.5,
+        ignore_window_alpha = true,
         dark = { brightness = 0.7 },
         light = { brightness = 1.2 },
     })
@@ -99,7 +100,7 @@ plugin:hyprglass {
     dark:brightness = 0.82
     light:adaptive_boost = 0.5
 
-    preset = name:clear, glass_opacity:0.8, blur_strength:1.5
+    preset = name:clear, glass_opacity:0.8, blur_strength:1.5, ignore_window_alpha:1
     preset = name:clear:dark, brightness:0.7
     preset = name:clear:light, brightness:1.2
 
@@ -150,6 +151,7 @@ Settings resolve through: **preset chain** (theme variant, shared, inherited) th
 | `vibrancy_darkness` | float | — | `0.0` | `0.0` | Vibrancy influence on dark areas (0-1) |
 | `adaptive_dim` | float | — | `0.4` | `0.0` | Dims bright areas behind the glass (white is white 0 -to- 1 white becomes black) |
 | `adaptive_boost` | float | — | `0.0` | `0.4` | Boosts dark areas behind the glass (black is black 0 -to- 1 black becomes white) |
+| `ignore_window_alpha` | bool | `0` (false) | — | — | Ignore compositor window alpha when calculating glass opacity (prevents ghosting on transparent windows that have a hyprland opacity diferent that 1) |
 
 `—` in Global Default = falls through to per-theme default. `—` in Dark/Light = inherits global value.
 

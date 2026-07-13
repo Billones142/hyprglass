@@ -53,6 +53,7 @@ inline constexpr auto VIBRANCY             = "plugin:hyprglass:vibrancy";
 inline constexpr auto VIBRANCY_DARKNESS    = "plugin:hyprglass:vibrancy_darkness";
 inline constexpr auto ADAPTIVE_DIM          = "plugin:hyprglass:adaptive_dim";
 inline constexpr auto ADAPTIVE_BOOST        = "plugin:hyprglass:adaptive_boost";
+inline constexpr auto IGNORE_WINDOW_ALPHA   = "plugin:hyprglass:ignore_window_alpha";
 
 // Layer surface support
 inline constexpr auto LAYERS_ENABLED            = "plugin:hyprglass:layers:enabled";
@@ -80,6 +81,7 @@ inline constexpr auto DARK_VIBRANCY             = "plugin:hyprglass:dark:vibranc
 inline constexpr auto DARK_VIBRANCY_DARKNESS    = "plugin:hyprglass:dark:vibrancy_darkness";
 inline constexpr auto DARK_ADAPTIVE_DIM          = "plugin:hyprglass:dark:adaptive_dim";
 inline constexpr auto DARK_ADAPTIVE_BOOST        = "plugin:hyprglass:dark:adaptive_boost";
+inline constexpr auto DARK_IGNORE_WINDOW_ALPHA   = "plugin:hyprglass:dark:ignore_window_alpha";
 
 // Overridable — light theme overrides
 inline constexpr auto LIGHT_BLUR_STRENGTH        = "plugin:hyprglass:light:blur_strength";
@@ -99,6 +101,7 @@ inline constexpr auto LIGHT_VIBRANCY             = "plugin:hyprglass:light:vibra
 inline constexpr auto LIGHT_VIBRANCY_DARKNESS    = "plugin:hyprglass:light:vibrancy_darkness";
 inline constexpr auto LIGHT_ADAPTIVE_DIM          = "plugin:hyprglass:light:adaptive_dim";
 inline constexpr auto LIGHT_ADAPTIVE_BOOST        = "plugin:hyprglass:light:adaptive_boost";
+inline constexpr auto LIGHT_IGNORE_WINDOW_ALPHA   = "plugin:hyprglass:light:ignore_window_alpha";
 
 } // namespace ConfigKeys
 
@@ -121,6 +124,7 @@ struct SOverridableConfig {
     Hyprlang::FLOAT* const* vibrancyDarkness    = nullptr;
     Hyprlang::FLOAT* const* adaptiveDim         = nullptr;
     Hyprlang::FLOAT* const* adaptiveBoost       = nullptr;
+    Hyprlang::INT* const*   ignoreWindowAlpha   = nullptr;
 };
 
 // Plain values for a user-defined preset layer (all sentinel = not set → inherit)
@@ -142,6 +146,7 @@ struct SPresetValues {
     float   vibrancyDarkness   = static_cast<float>(SENTINEL_FLOAT);
     float   adaptiveDim        = static_cast<float>(SENTINEL_FLOAT);
     float   adaptiveBoost      = static_cast<float>(SENTINEL_FLOAT);
+    int64_t ignoreWindowAlpha   = SENTINEL_INT;
 };
 
 struct SCustomPreset {
